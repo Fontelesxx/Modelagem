@@ -1,0 +1,81 @@
+CREATE SCHEMA farmacia CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+use farmacia;
+
+create table clientes(
+id_cliente int primary key auto_increment,
+nome varchar(45),
+cpf varchar(11)
+);
+
+create table produtos(
+id_produto int primary key auto_increment,
+nome varchar(45),
+preco float
+);
+
+
+create table compras(
+id_compras int primary key auto_increment,
+id_produto int,
+quantidade int,
+id_cliente int,
+foreign key (id_produto) references produtos(id_produto),
+foreign key (id_cliente) references clientes(id_cliente)
+);
+
+insert into clientes(nome,cpf)
+values('João','11122233344'),
+	('Kaue','55566677788'),
+    ('Gabriel','99900011122'),
+    ('Bianca','33344455566'),
+    ('Iago','77788899900');
+    
+insert into produtos(nome, preco)
+values ('Loratadina',17),
+	('Doril',14),
+    ('Paracetamol',24),
+    ('Dipirona',15),
+    ('Dramin', 26);
+
+insert into produtos(nome, preco)
+values('Ibuprofeno', 20);
+
+insert into compras(id_produto, quantidade, id_cliente)
+values (5,3,2),
+	(3,4,5),
+    (1,1,2),
+    (5,5,5),
+    (4,2,3);
+    
+select clientes.nome, produtos.nome, produtos.preco from compras 
+inner join clientes on clientes.id_cliente = compras.id_cliente
+inner join produtos on produtos.id_produto = compras.id_produto;
+
+
+Delimiter //
+	create procedure compras(in id_cl int, in id_pr int, in qtn int)
+		begin
+			insert into compras  
+            set  id_cliente = id_cl,
+             id_produto =  id_pr,
+             quantidade = qtn;
+		end ;
+            //
+Delimiter ;
+
+call compras(1,2,4);
+
+
+create index compras on compras(quantidade);
+
+
+Delimiter //
+	create trigger aumento
+    before insert  on produtos
+    for each row
+    begin
+		set new.preco = new.preco + (new.preco * 0.1);
+	end;
+
+//Delimiter ;
